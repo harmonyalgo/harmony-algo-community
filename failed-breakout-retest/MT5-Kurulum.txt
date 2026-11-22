@@ -1,0 +1,8 @@
+Failed Breakout Retest [Harmony Algo] — MT5 kurulumu
+
+1. MetaTrader 5'te Dosya → Veri Klasörünü Aç → MQL5 → Indicators klasörüne gir.
+2. FailedBreakoutRetest-Community-MT5.ex5 dosyasını bu klasöre kopyala. MQ5 kaynak dosyası için MetaEditor'da F7 ile kendin de derleyebilirsin.
+3. Terminalde Gezgin → İndikatörler listesini yenile ve Failed Breakout Retest'i standart mum grafiğine ekle.
+4. İstersen indikatörün ayarlarında EnablePopupAlerts veya EnablePushAlerts seçeneğini aç. Push için MT5 bildirim ayarlarında MetaQuotes ID gerekir.
+
+Buy/Sell yalnız kapanmış mumda çıkabilir. Hızlı dönüşler yeniden test vermeyebilir. Broker ve TradingView fiyat akışları farklı sinyaller üretebilir. Bu ücretsiz sürüm lisans anahtarı istemez.
