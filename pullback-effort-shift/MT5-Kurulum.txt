@@ -1,0 +1,8 @@
+Pullback Effort Shift [Harmony Algo] — MetaTrader 5
+
+1. MT5'te Dosya → Veri Klasörünü Aç yolunu izleyin.
+2. PullbackEffortShift-Community-MT5.ex5 dosyasını MQL5/Indicators içine kopyalayın.
+3. Gezgin → İndikatörler üzerinde sağ tıklayıp Yenile’yi seçin ve indikatörü grafiğe ekleyin.
+4. Açılır uyarı için EnablePopupAlerts seçeneğini açın. Mobil uyarı için MT5 Bildirimler ayarlarında MetaQuotes ID’nizi tanımlayın ve EnablePushAlerts seçeneğini açın.
+
+Kurulumlar ve Buy/Sell sinyalleri kapanmış mumlarla değerlendirilir. Aracı kullanmak için lisans anahtarı gerekmez. Veri sağlayıcısı, zaman dilimi ve mum geçmişi sonuçları değiştirebilir.
