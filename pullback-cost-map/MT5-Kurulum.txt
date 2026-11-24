@@ -1,0 +1,11 @@
+Pullback Cost Map [Harmony Algo] — MetaTrader 5
+
+1. MT5’te Dosya → Veri Klasörünü Aç.
+2. EX5 dosyasını MQL5/Indicators klasörüne koy.
+3. Gezgin’de İndikatörler listesini yenile, sonra indikatörü grafiğe ekle.
+4. Açılır pencere ve mobil bildirim seçenekleri varsayılan olarak kapalıdır.
+   Mobil bildirim için terminal ayarlarında MetaQuotes ID yapılandırılmalıdır.
+
+MQ5 dosyası MetaEditor’da düzenlenebilir ve derlenebilir. Hesaba bağlı lisans kontrolü yoktur.
+Varsayılan ağırlık tick hacmidir. Broker sağlıyorsa gerçek hacim seçilebilir.
+Sinyaller kapanışta oluşur. TradingView ve MT5 veri akışları farklı sinyaller üretebilir.
