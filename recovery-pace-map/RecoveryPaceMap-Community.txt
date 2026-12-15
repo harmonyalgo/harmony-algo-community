@@ -1,0 +1,87 @@
+//@version=6
+// Recovery Pace Map Community | Harmony Algo | harmonyalgo.com
+// Copyright (c) 2026 Harmony Algo. Mozilla Public License 2.0.
+indicator("Recovery Pace Map [Harmony Algo]", shorttitle="Recovery Pace", overlay=true)
+
+if barstate.isfirst and not chart.is_standard
+    runtime.error("Use standard candles with Recovery Pace Map.")
+
+// Harmony Algo | harmonyalgo.com — strong 24-bar closing move.
+float unit = ta.atr(21)[1]
+float travel = math.sum(math.abs(ta.change(close)), 24)
+float displacement = close - close[24]
+float precedingHigh = ta.highest(close[1], 24)
+float precedingLow = ta.lowest(close[1], 24)
+bool significant = unit > 0 and travel > 0 and math.abs(displacement) >= 2.0 * unit and math.abs(displacement) >= 0.35 * travel
+int setupSide = significant and close < precedingLow ? 1 : significant and close > precedingHigh ? -1 : 0
+
+var int direction = 0
+var int armedAt = na
+var int deadline = na
+var int consecutive = 0
+var int lastSignal = na
+var float midpoint = na
+var float invalidation = na
+var float buffer = na
+var bool blankNext = false
+bool buy = false
+bool sell = false
+bool showBand = direction != 0
+float shownMid = midpoint
+float shownInvalidation = invalidation
+
+// Harmony Algo | harmonyalgo.com — halfway recovery watch and closed-bar signals.
+if barstate.isconfirmed
+    if direction != 0
+        bool broken = direction * (close - invalidation) < 0
+        consecutive := direction * (close - midpoint) >= buffer ? consecutive + 1 : 0
+        if not broken and consecutive == 2
+            buy := direction == 1
+            sell := direction == -1
+            lastSignal := bar_index
+        if broken or buy or sell or bar_index >= deadline
+            direction := 0
+            blankNext := true
+    else if blankNext
+        blankNext := false
+    else if setupSide != 0 and (na(lastSignal) or bar_index - lastSignal >= 12)
+        float center = (close + close[24]) / 2
+        int legBars = 0
+        for offset = 1 to 12
+            if setupSide * (close[offset] - center) >= 0
+                legBars := offset
+                break
+        if legBars >= 3
+            direction := setupSide
+            armedAt := bar_index
+            deadline := bar_index + legBars
+            consecutive := 0
+            midpoint := center
+            invalidation := close - direction * 0.15 * unit
+            buffer := 0.05 * unit
+            shownMid := midpoint
+            shownInvalidation := invalidation
+            showBand := true
+
+midLine = plot(showBand ? shownMid : na, "Halfway close", color=#D6A044, linewidth=2, style=plot.style_linebr)
+guardLine = plot(showBand ? shownInvalidation : na, "Closing invalidation", color=#7A8597, style=plot.style_linebr)
+fill(midLine, guardLine, color=color.new(#D6A044, 92), fillgaps=false)
+plotshape(buy, "Buy", shape.labelup, location.belowbar, #018208, text="Buy", textcolor=color.white, size=size.small)
+plotshape(sell, "Sell", shape.labeldown, location.abovebar, #D12208, text="Sell", textcolor=color.white, size=size.small)
+plot(buy or sell ? bar_index - armedAt : na, "Setup-to-signal bars", display=display.data_window)
+alertcondition(buy, "Recovery Pace Buy", "Recovery Pace Buy | {{ticker}} | {{interval}} | {{close}}")
+alertcondition(sell, "Recovery Pace Sell", "Recovery Pace Sell | {{ticker}} | {{interval}} | {{close}}")
+
+var table statusPanel = table.new(position.top_right, 1, 2)
+if barstate.islast
+    int lastClosed = barstate.isconfirmed ? bar_index : bar_index - 1
+    string state = direction == 1 ? "Upside recovery" : direction == -1 ? "Downside recovery" : "Waiting for extension"
+    string timeLeft = direction == 0 ? "24-bar closing move" : str.tostring(deadline - lastClosed) + " bars left · " + str.tostring(consecutive) + "/2 closes"
+    table.cell(statusPanel, 0, 0, state, text_color=color.white, bgcolor=#262D39, text_size=size.small)
+    table.cell(statusPanel, 0, 1, timeLeft, text_color=#F0C777, bgcolor=#262D39, text_size=size.small)
+
+// Harmony Algo | harmonyalgo.com — permanent Community branding.
+var table watermark = table.new(position.middle_center, 1, 2)
+if barstate.islast
+    table.cell(watermark, 0, 0, "Harmony Algo", text_color=color.new(#9DA6B7, 30), text_size=size.large)
+    table.cell(watermark, 0, 1, "Explore premium indicators at harmonyalgo.com", text_color=color.new(#9DA6B7, 35), text_size=size.small)
