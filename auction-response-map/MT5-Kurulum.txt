@@ -1,0 +1,12 @@
+Auction Response Map [Harmony Algo] — MetaTrader 5
+
+1. MT5’te Dosya → Veri Klasörünü Aç.
+2. EX5 dosyasını MQL5/Indicators klasörüne koy.
+3. Gezgin’de İndikatörler listesini yenile, sonra indikatörü grafiğe ekle.
+4. Açılır pencere ve mobil bildirim seçenekleri varsayılan olarak kapalıdır.
+   Mobil bildirim için terminal ayarlarında MetaQuotes ID yapılandırılmalıdır.
+
+MQ5 dosyası MetaEditor’da düzenlenebilir ve derlenebilir. Hesaba bağlı lisans kontrolü yoktur.
+Standart mumlarla kullan. Sinyaller mum kapanışında oluşur ve kapanmış barda değişmez.
+Sinyaller bilerek seyrektir: önce güçlü bir hareket, sonra fitilleri eski yöne, gövdeleri yeni yöne giden mumlar gerekir.
+Bir dönüş sinyali yine de başarısız olabilir. TradingView ve MT5 veri akışları farklı sinyaller üretebilir.

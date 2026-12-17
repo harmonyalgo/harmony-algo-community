@@ -1,0 +1,77 @@
+//@version=6
+// Auction Response Map Community | Harmony Algo | harmonyalgo.com
+// Copyright (c) 2026 Harmony Algo. Mozilla Public License 2.0.
+indicator("Auction Response Map [Harmony Algo]", "Auc Resp", overlay = true)
+
+int span = input.int(6, "Response bars", minval = 4, maxval = 16)
+int window = input.int(8, "Confirmation window", minval = 2, maxval = 24)
+// Harmony Algo | harmonyalgo.com — prior move, wick probes and body response.
+float unit = ta.atr(21)[span]
+float drift = close[span] - close[span + 24]
+float travel = math.sum(math.abs(ta.change(close)), 24)
+float upProbe = math.sum(high - open, span)
+float downProbe = math.sum(open - low, span)
+float response = math.sum(close - open, span)
+float bodyHigh = ta.highest(math.max(open, close), span)
+float bodyLow = ta.lowest(math.min(open, close), span)
+float wickHigh = ta.highest(high, span)
+float wickLow = ta.lowest(low, span)
+float minDrift = math.max(2.0 * unit, 0.25 * travel[span])
+bool buyWatch = drift <= -minDrift and downProbe >= math.max(2.0 * unit, 1.10 * upProbe) and response >= 0.28 * unit
+bool sellWatch = drift >= minDrift and upProbe >= math.max(2.0 * unit, 1.10 * downProbe) and response <= -0.28 * unit
+int candidate = buyWatch ? 1 : sellWatch ? -1 : 0
+float candidateTrigger = candidate == 1 ? bodyHigh + 0.08 * unit : bodyLow - 0.08 * unit
+float candidateGuard = candidate == 1 ? wickLow : wickHigh
+// Harmony Algo | harmonyalgo.com — reversal watch and closed-bar signals.
+
+var int side = 0
+var int armed = 0
+var int lastSignal = -12
+var float trigger = na
+var float guard = na
+var float scale = na
+int visibleSide = side
+float visibleTrigger = side == 0 ? na : trigger
+float visibleGuard = side == 0 ? na : guard
+bool buy = false
+bool sell = false
+int lag = na
+
+if chart.is_standard and barstate.isconfirmed
+    if side != 0
+        float advance = side * (close - trigger)
+        bool failed = side * (close - guard) < 0 or advance > 0.85 * scale
+        if not failed and advance >= 0
+            buy := side == 1
+            sell := side == -1
+            lastSignal := bar_index
+            lag := bar_index - armed
+        if failed or buy or sell or bar_index - armed >= window
+            side := 0
+    else if visibleSide[1] == 0 and bar_index - lastSignal >= 12 and unit > 0 and candidate != 0
+        float width = candidate * (candidateTrigger - candidateGuard)
+        if width >= 0.65 * unit and width <= 4.0 * unit
+            side := candidate
+            armed := bar_index
+            scale := unit
+            trigger := candidateTrigger
+            guard := candidateGuard
+            visibleSide := side
+            visibleTrigger := trigger
+            visibleGuard := guard
+
+color watchColor = visibleSide > 0 ? #279C79 : #D46B54
+entryLine = plot(visibleTrigger, "Closing trigger", watchColor, 2, plot.style_linebr)
+guardLine = plot(visibleGuard, "Closing invalidation", color.new(watchColor, 38), 1, plot.style_linebr)
+fill(entryLine, guardLine, color.new(watchColor, 92), "Active watch", fillgaps = false)
+plotshape(buy, "Buy", shape.labelup, location.belowbar, #018208, text = "Buy", textcolor = color.white, size = size.tiny)
+plotshape(sell, "Sell", shape.labeldown, location.abovebar, #D12208, text = "Sell", textcolor = color.white, size = size.tiny)
+plot(lag, "Bars to confirmation", display = display.data_window)
+alertcondition(buy, "Auction Response Buy", "Auction Response Buy {{ticker}} {{interval}}")
+alertcondition(sell, "Auction Response Sell", "Auction Response Sell {{ticker}} {{interval}}")
+
+// Harmony Algo | harmonyalgo.com — permanent Community branding.
+var table watermark = table.new(position.middle_center, 1, 2)
+if barstate.islast
+    table.cell(watermark, 0, 0, "Harmony Algo", text_color=color.new(#9DA6B7, 30), text_size=size.large)
+    table.cell(watermark, 0, 1, "Explore premium indicators at harmonyalgo.com", text_color=color.new(#9DA6B7, 35), text_size=size.small)
